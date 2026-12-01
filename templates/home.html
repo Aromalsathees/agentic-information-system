@@ -1,0 +1,721 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<header>
+    <div class="logo">Techolas<span>AI.</span></div>
+    <div class="header-tag">✦ AI Agent</div>
+</header>
+
+<main class="main">
+
+    <div class="heading">
+        <h1>Find your next <span>opportunity.</span></h1>
+        <p>Talk to your AI agent and discover matching jobs.</p>
+    </div>
+
+    <div class="workspace">
+
+        <!-- LEFT SIDE: CHAT PANEL -->
+
+        <section class="chat-panel">
+
+            <div class="chat-header">
+                <h3>✦ Techolas AI Agent</h3>
+                <div class="online">● Online and ready to help</div>
+            </div>
+
+            <!-- CHAT MESSAGES -->
+
+            <div class="chat-messages" id="chatMessages">
+
+                <div class="message bot-message">
+
+                    <div class="chat-label">Techolas AI</div>
+
+                    Hello! 👋
+
+                    welcome Home, sir
+
+                    You can ask me:
+
+                    • Jobs posted this week
+                    • Active vacancies
+                    • Expired job vacancies
+
+                    What kind of job are you looking for?
+
+                </div>
+
+            </div>
+
+            <!-- CHAT INPUT -->
+
+            <div class="chat-input-area">
+
+                <form class="chat-form" id="chatForm">
+
+                    <input
+                        type="text"
+                        id="userInput"
+                        placeholder="Ask anything about jobs..."
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" id="sendBtn">➤</button>
+
+                </form>
+
+                <div class="hint">
+                    AI can make mistakes. Verify job details before applying.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: JOB CARDS -->
+
+        <section class="jobs-panel" id="jobsSection">
+
+            <div class="jobs-header">
+
+                <h2>Job <span>Opportunities</span></h2>
+
+                <div class="count" id="jobCount">
+                    0 jobs found
+                </div>
+
+            </div>
+
+            <div id="jobsContainer" class="jobs-grid">
+
+                <div class="empty-jobs">
+                    <div style="font-size: 40px;">💼</div>
+                    <h3>Discover Opportunities</h3>
+                    <p>
+                        Search for jobs using the AI assistant.
+                        Matching job opportunities will appear here.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    Powered by <span>Infopark AI</span> · Intelligent Job Discovery
+</footer>
+
+
+<style>
+
+/* WORKSPACE LAYOUT */
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* CHAT PANEL */
+
+.chat-panel {
+    min-width: 0;
+}
+
+/* JOB PANEL */
+
+.jobs-panel {
+    display: block;
+    min-width: 0;
+    min-height: 400px;
+}
+
+/* EMPTY JOBS */
+
+.empty-jobs {
+    text-align: center;
+    padding: 45px 20px;
+    opacity: 0.7;
+}
+
+.empty-jobs h3 {
+    margin: 15px 0 8px;
+}
+
+.empty-jobs p {
+    line-height: 1.6;
+}
+
+/* JOB GRID */
+
+.jobs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+/* JOB CARD */
+
+.job-card {
+    padding: 20px;
+    border: 1px solid rgba(128,128,128,0.25);
+    border-radius: 12px;
+}
+
+.job-title {
+    margin-bottom: 8px;
+}
+
+.company {
+    margin-bottom: 12px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.expired {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge.unknown {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.job-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.info-label {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 13px;
+}
+
+.phase {
+    font-weight: bold;
+}
+
+.apply-btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 7px;
+}
+
+/* CHAT MESSAGES */
+
+.chat-messages {
+    overflow-y: auto;
+    max-height: 500px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .jobs-panel {
+        min-height: auto;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+// ELEMENTS
+
+const chatForm = document.getElementById("chatForm");
+
+const userInput = document.getElementById("userInput");
+
+const chatMessages = document.getElementById("chatMessages");
+
+const jobsSection = document.getElementById("jobsSection");
+
+const jobsContainer = document.getElementById("jobsContainer");
+
+const jobCount = document.getElementById("jobCount");
+
+const sendBtn = document.getElementById("sendBtn");
+
+
+// ADD CHAT MESSAGE
+
+function addMessage(message, sender) {
+
+    const div = document.createElement("div");
+
+    div.className = sender === "user"
+        ? "message user-message"
+        : "message bot-message";
+
+    if (sender === "bot") {
+
+        const label = document.createElement("div");
+
+        label.className = "chat-label";
+
+        label.textContent = "INFOPARK AI";
+
+        div.appendChild(label);
+
+    }
+
+    const content = document.createElement("div");
+
+    // STRING RESPONSE
+
+    if (typeof message === "string") {
+
+        content.textContent = message;
+
+    }
+
+    // ARRAY RESPONSE FROM LANGCHAIN
+
+    else if (Array.isArray(message)) {
+
+        message.forEach(item => {
+
+            if (typeof item === "string") {
+
+                const p = document.createElement("p");
+
+                p.textContent = item;
+
+                content.appendChild(p);
+
+            }
+
+            else if (item && item.type === "text") {
+
+                const p = document.createElement("p");
+
+                p.textContent = item.text || "";
+
+                content.appendChild(p);
+
+            }
+
+        });
+
+    }
+
+    // OBJECT RESPONSE
+
+    else if (message && typeof message === "object") {
+
+        content.textContent =
+            message.text ||
+            message.content ||
+            JSON.stringify(message);
+
+    }
+
+    div.appendChild(content);
+
+    chatMessages.appendChild(div);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+}
+
+
+// LOADING INDICATOR
+
+function showLoading() {
+
+    const div = document.createElement("div");
+
+    div.className = "typing";
+
+    div.id = "typingIndicator";
+
+    div.textContent = "✦ AI is thinking...";
+
+    chatMessages.appendChild(div);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+}
+
+
+// HIDE LOADING
+
+function hideLoading() {
+
+    const loading = document.getElementById("typingIndicator");
+
+    if (loading) {
+
+        loading.remove();
+
+    }
+
+}
+
+
+// DISPLAY JOB CARDS
+
+function displayJobs(jobs) {
+
+    jobsContainer.innerHTML = "";
+
+    jobCount.textContent = jobs.length + " jobs found";
+
+    jobsSection.style.display = "block";
+
+    jobs.forEach(job => {
+
+        const card = document.createElement("div");
+
+        card.className = "job-card";
+
+
+        // JOB TITLE
+
+        const title = document.createElement("h3");
+
+        title.className = "job-title";
+
+        title.textContent = job.title || "Job Vacancy";
+
+
+        // COMPANY
+
+        const company = document.createElement("p");
+
+        company.className = "company";
+
+        company.textContent =
+            job.company || "Company not specified";
+
+
+        // STATUS
+
+        const status = String(job.status || "UNKNOWN").toUpperCase();
+
+        const badge = document.createElement("span");
+
+        badge.className = "badge " +
+            (status === "ACTIVE" ? "active" :
+             status === "EXPIRED" ? "expired" : "unknown");
+
+        badge.textContent = status;
+
+
+        // JOB INFORMATION
+
+        const info = document.createElement("div");
+
+        info.className = "job-info";
+
+        const fields = [
+
+            ["LOCATION", job.location || "Infopark Kochi"],
+
+            ["PHASE", job.phase || "Not specified"],
+
+            ["POSTED DATE", job.posted_date || "Not specified"],
+
+            ["DEADLINE", job.deadline || "Not specified"]
+
+        ];
+
+
+        fields.forEach(([label, value]) => {
+
+            const item = document.createElement("div");
+
+            const labelElement = document.createElement("div");
+
+            labelElement.className = "info-label";
+
+            labelElement.textContent = label;
+
+            const valueElement = document.createElement("div");
+
+            valueElement.className = "info-value";
+
+            if (label === "PHASE") {
+
+                valueElement.classList.add("phase");
+
+            }
+
+            valueElement.textContent = value;
+
+            item.append(labelElement, valueElement);
+
+            info.appendChild(item);
+
+        });
+
+
+        // JOB LINK
+
+        const link = document.createElement("a");
+
+        let safeUrl = null;
+
+        try {
+
+            const parsed = new URL(job.job_link);
+
+            if (
+                parsed.protocol === "https:" ||
+                parsed.protocol === "http:"
+            ) {
+
+                safeUrl = parsed.href;
+
+            }
+
+        } catch (error) {}
+
+
+        link.href = safeUrl || "#";
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+        link.className = "apply-btn";
+
+        link.textContent = "View Job ↗";
+
+        if (!safeUrl) {
+
+            link.style.opacity = "0.5";
+
+            link.style.pointerEvents = "none";
+
+        }
+
+
+        // APPEND CARD
+
+        card.append(
+            title,
+            company,
+            badge,
+            info,
+            link
+        );
+
+        jobsContainer.appendChild(card);
+
+    });
+
+}
+
+
+// CHAT FORM SUBMISSION
+
+chatForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const message = userInput.value.trim();
+
+    if (!message) return;
+
+
+    // USER MESSAGE
+
+    addMessage(message, "user");
+
+    userInput.value = "";
+
+    sendBtn.disabled = true;
+
+    showLoading();
+
+
+    // BACKEND REQUEST
+
+    fetch("/call_agent/", {
+
+        method: "POST",
+
+        headers: {
+
+            "Content-Type": "application/json",
+
+            "X-CSRFToken": getCookie("csrftoken")
+
+        },
+
+        body: JSON.stringify({
+
+            message: message
+
+        })
+
+    })
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error("Backend request failed: " + response.status);
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        hideLoading();
+
+        console.log("Backend response:", data);
+
+        console.log("Reply type:", typeof data.reply);
+
+        console.log("Jobs:", data.jobs);
+
+
+        // DISPLAY CHAT RESPONSE
+
+        addMessage(
+
+            data.reply || "I'm ready to help you!",
+
+            "bot"
+
+        );
+
+
+        // DISPLAY JOB CARDS ONLY IF JOBS EXIST
+
+        if (
+
+            Array.isArray(data.jobs) &&
+
+            data.jobs.length > 0
+
+        ) {
+
+            displayJobs(data.jobs);
+
+        }
+
+        else {
+
+            jobsContainer.innerHTML = `
+                <div class="empty-jobs">
+                    <div style="font-size: 40px;">💼</div>
+                    <h3>No matching jobs found</h3>
+                    <p>
+                        Try searching with another job title
+                        or technology.
+                    </p>
+                </div>
+            `;
+
+            jobCount.textContent = "0 jobs found";
+
+        }
+
+    })
+
+    .catch(error => {
+
+        hideLoading();
+
+        console.error("Error:", error);
+
+        addMessage(
+
+            "Sorry! Something went wrong while connecting to the AI agent. Please try again.",
+
+            "bot"
+
+        );
+
+    })
+
+    .finally(() => {
+
+        sendBtn.disabled = false;
+
+        userInput.focus();
+
+    });
+
+});
+
+
+// CSRF COOKIE
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== "") {
+
+        const cookies = document.cookie.split(";");
+
+        for (let cookie of cookies) {
+
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+
+                cookieValue = decodeURIComponent(
+
+                    cookie.substring(name.length + 1)
+
+                );
+
+                break;
+
+            }
+
+        }
+
+    }
+
+    return cookieValue;
+
+}
+
+</script>
+
+{% endblock %}
