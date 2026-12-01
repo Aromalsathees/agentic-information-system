@@ -1,7 +1,14 @@
 TARA - [ Techolas AI Retrieval Agent ]
 
-
 An AI-powered assistant built using Django and LangChain, designed to help users access real-time job opportunities, company information, and other relevant information through natural language conversations.
+
+
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/0de30a60-07d4-4673-97ed-3db601349dbe" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/24bf1621-043a-46f3-8b76-39350046d8a4" />
+
+
 
 The application uses an agent-based architecture with specialized tools to retrieve information from external sources and provide responses based on the available data.
 
