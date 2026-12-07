@@ -2,17 +2,18 @@
 import json
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
-from .langchain_tools import scrap_jobs, get_job_details
+from .langchain_tools import search_kerala_fresher_jobs
 from .system_prompts import PRIMARY_SUPPORT_AGENT
 from django.conf import settings
+from .langchain_tools import search_it_jobs
 
 
 llm = ChatGoogleGenerativeAI(
-    model=settings.GEMINI_MODEL,
+    model=settings.GEMINI_MODEL,  
     api_key=settings.GEMINI_API_KEY,
 )
 
-SUPPORT_TOOLS = [scrap_jobs, get_job_details]
+SUPPORT_TOOLS = [ search_it_jobs ]
 
 
 # Primary Agent
