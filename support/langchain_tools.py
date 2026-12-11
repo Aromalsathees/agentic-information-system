@@ -5,57 +5,129 @@ from langchain_core.tools import tool
 from .job_search import search_jobs
 
 
+# ----------------------------------
+# 16. LANGCHAIN TOOL
+# ----------------------------------
+
+
+import os
+import gspread
+import json
+
+from dotenv import load_dotenv
+from langchain.tools import tool
+
+load_dotenv()
+
+
+def get_spreadsheet():
+    """Connect to Google Sheets."""
+    sheet_id = os.getenv("GOOGLE_SHEET_ID")
+
+    if not sheet_id:
+        raise ValueError("GOOGLE_SHEET_ID is missing in .env")
+
+    gc = gspread.service_account(
+        filename="credentials.json"
+    )
+
+    return gc.open_by_key(sheet_id)
+
+
+# Map simple names to actual Google Sheet tab names
+SHEET_NAME_MAP = {
+    "Fee_Collections": "Fee_Collections tab",
+    "Expenses": "Expenses tab",
+    "Monthly_Summary": "Monthly_Summary tab",
+    "Students": "Students tab"
+}
+
+
 @tool
+def fetch_google_sheet_data(
+    sheet_name: str,
+    search_column: str = "",
+    search_value: str = ""
+) -> str:
+    """
+    Fetch data from a Google Sheet.
+
+    Args:
+        sheet_name: Worksheet tab name.
+        search_column: Optional column to filter.
+        search_value: Optional value to search.
+    """
+
+    try:
+        spreadsheet = get_spreadsheet()
+
+        # Convert requested name to actual worksheet name
+        actual_sheet_name = SHEET_NAME_MAP.get(
+            sheet_name.strip(),
+            sheet_name.strip()
+        )
+
+        worksheet = spreadsheet.worksheet(actual_sheet_name)
+
+        records = worksheet.get_all_records()
+
+        # Optional filtering
+        if search_column and search_value:
+            records = [
+                row for row in records
+                if str(row.get(search_column, "")).strip().lower()
+                == search_value.strip().lower()
+            ]
+
+        return json.dumps(records, ensure_ascii=False)
+
+    except Exception as e:
+        return json.dumps({
+            "error": str(e),
+            "sheet_name": sheet_name
+        }, ensure_ascii=False)
+
+
+
+
+
+@tool("search_it_jobs")
 def search_it_jobs(message: str) -> str:
     """
-    Search recent and currently applicable IT jobs
-    in Kerala and South India.
+    Search current IT and software development job openings
+    using Google Jobs through SerpAPI.
 
-    Use this tool whenever the user asks for:
-    - Get jobs
-    - IT jobs
+    Use this tool whenever the user asks about:
     - Fresher jobs
-    - Python Developer jobs
-    - Django Developer jobs
-    - React Developer jobs
-    - Backend or Frontend jobs
-    - Location-based IT vacancies
+    - Software developer jobs
+    - Python developer jobs
+    - Django developer jobs
+    - React developer jobs
+    - Full stack developer jobs
+    - IT jobs
+    - Entry-level jobs
+    - Internship opportunities
+    - Jobs in Kerala or South India
 
-    Prioritize Kerala jobs.
+    The tool filters jobs based on:
+    - Job title relevance
+    - Fresher experience
+    - Posting date
+    - Application deadline
+    - Requested location
 
-    Expand to other South Indian states when needed.
-
-    Include jobs posted within the last 7 days
-    or jobs with an active application deadline.
-
-    Exclude expired jobs and old jobs with unknown dates.
-
-    Return job title, company, location, experience,
-    posting date, deadline, description and apply link.
+    Returns matching job information.
     """
 
     jobs = search_jobs(message)
 
-    result = {
+    import json
+
+    return json.dumps({
         "total_jobs": len(jobs),
         "search_query": message,
-        "jobs": jobs,
-    }
-
-    return json.dumps(
-        result,
-        ensure_ascii=False,
-        indent=2
-    )
-
-
-
-
-
-
-
-
-
+        "jobs": jobs
+    }, ensure_ascii=False)
 
 
 
@@ -151,182 +223,7 @@ def search_kerala_fresher_jobs(message: str) -> str:
         })
 
 
-        
-# import json
-# import re
 
-# from datetime import date
-# from langchain_core.tools import tool
+# INFORMATION_FETCHING_TOOLS 
 
-# # from .scraper import fetch_all_jobs, fetch_job_details
-# from .job_search import fetch_kerala_jobs
-
-# import json
-
-# from langchain_core.tools import tool
-
-
-# @tool
-# def search_kerala_fresher_jobs(message: str) -> str:
-#     """
-#     Search fresher IT jobs in Kerala.
-#     Supports Python, Django, React, Java, Mern, Data Analyst, Data Scientist, 
-#     Full Stack, AI/ML and Software Developer jobs.
-#     """
-
-#     jobs = fetch_kerala_jobs(message)
-
-#     result = {
-#         "total": len(jobs),
-#         "jobs": jobs
-#     }
-
-#     return json.dumps(result, ensure_ascii=False)
-
-
-# @tool
-# def scrap_jobs(message: str) -> str:
-#     """
-#     Search real job vacancies from Infopark Kochi Phase 1 and Phase 2.
-
-#     Supports job title, skills, company, phase,
-#     today's jobs, this week's jobs, active jobs and expired jobs.
-#     """
-
-#     try:
-
-#         print("Job search started:", message)
-
-#         jobs = fetch_all_jobs()
-
-#         query = message.lower()
-
-#         # Phase filtering
-#         if "phase 1" in query or "phase-1" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["phase"] == "Phase 1"
-#             ]
-
-#         elif "phase 2" in query or "phase-2" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["phase"] == "Phase 2"
-#             ]
-
-#         # Posting date filtering
-#         if "today" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["category"] == "TODAY"
-#             ]
-
-#         elif "this week" in query or "this week's" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["category"] in ["TODAY", "THIS_WEEK"]
-#             ]
-
-#         # Deadline filtering
-#         if "expired" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["status"] == "EXPIRED"
-#             ]
-
-#         elif "active" in query:
-
-#             jobs = [
-#                 job for job in jobs
-#                 if job["status"] == "ACTIVE"
-#             ]
-
-#         # Extract keywords
-#         stop_words = {
-#             "get", "show", "find", "search", "fetch",
-#             "give", "me", "all", "the", "in", "at",
-#             "from", "for", "jobs", "job", "vacancies",
-#             "vacancy", "infopark", "kochi", "today",
-#             "posted", "this", "week", "phase", "1", "2",
-#             "active", "expired", "latest", "please",
-#             "openings", "roles", "role", "list",
-#             "available", "available", "new"
-#         }
-
-#         keywords = re.findall(r"[a-zA-Z0-9+#.]+", query)
-
-#         keywords = [
-#             word for word in keywords
-#             if word not in stop_words
-#         ]
-
-#         # Search title, company and description
-#         if keywords:
-
-#             matched_jobs = []
-
-#             for job in jobs:
-
-#                 searchable = " ".join([
-#                     job.get("title", ""),
-#                     job.get("company", ""),
-#                     job.get("description", "")
-#                 ]).lower()
-
-#                 if any(keyword in searchable for keyword in keywords):
-#                     matched_jobs.append(job)
-
-#             jobs = matched_jobs
-
-#         # Return structured results
-#         result = {
-#             "success": True,
-#             "total": len(jobs),
-#             "jobs": jobs[:30],
-#             "message": (
-#                 f"Found {len(jobs)} matching jobs."
-#                 if jobs
-#                 else "No matching jobs found."
-#             )
-#         }
-
-#         print("Matching jobs:", len(jobs))
-
-#         return json.dumps(result, ensure_ascii=False)
-
-#     except Exception as error:
-
-#         print("Job search error:", str(error))
-
-#         return json.dumps({
-#             "success": False,
-#             "total": 0,
-#             "jobs": [],
-#             "message": str(error)
-#         })
-
-
-# @tool
-# def get_job_details(job_url: str) -> str:
-#     """
-#     Fetch complete details and description of a specific Infopark job.
-#     Use the job_link returned by scrap_jobs.
-#     """
-
-#     try:
-
-#         description = fetch_job_details(job_url)
-
-#         if not description:
-#             return "Job description could not be retrieved."
-
-#         return description
-
-#     except Exception as error:
-
-#         return f"Error fetching job details: {str(error)}"
+    

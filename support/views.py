@@ -3,6 +3,7 @@ import json
 
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .langchain_agents import primary_support_agent
 
@@ -47,5 +48,6 @@ def call_agent(request):
         }, status=500)
 
 
+@ensure_csrf_cookie
 def home(request):
     return render(request, "home.html")

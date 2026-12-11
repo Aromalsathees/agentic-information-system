@@ -25,26 +25,23 @@
                 <div class="online">● Online and ready to help</div>
             </div>
 
-            <!-- CHAT MESSAGES -->
-
             <div class="chat-messages" id="chatMessages">
 
                 <div class="message bot-message">
-
-                    <div class="chat-label">Techolas AI</div>
-
-                    Hello! 👋
-
-                    welcome Home, sir
-
-                    You can ask me:
-
-                    • Jobs posted this week
-                    • Active vacancies
-                    • Expired job vacancies
-
-                    What kind of job are you looking for?
-
+                    <div class="chat-label">TECHOLAS AI</div>
+                    <div class="markdown-content">
+                        <p>Hello! 👋 Welcome to Techolas AI.</p>
+                        <p>I can help you discover IT job opportunities.</p>
+                        <p>You can ask me about:</p>
+                        <ul>
+                            <li>Jobs posted this week</li>
+                            <li>Active job vacancies</li>
+                            <li>Fresher and internship opportunities</li>
+                            <li>Expired job vacancies</li>
+                            <li>Jobs in Kerala and South India</li>
+                        </ul>
+                        <p>What kind of job are you looking for?</p>
+                    </div>
                 </div>
 
             </div>
@@ -116,7 +113,7 @@
 
 <style>
 
-/* WORKSPACE LAYOUT */
+/* WORKSPACE */
 
 .workspace {
     display: grid;
@@ -125,21 +122,132 @@
     align-items: start;
 }
 
-/* CHAT PANEL */
-
-.chat-panel {
+.chat-panel,
+.jobs-panel {
     min-width: 0;
 }
-
-/* JOB PANEL */
 
 .jobs-panel {
     display: block;
-    min-width: 0;
     min-height: 400px;
 }
 
-/* EMPTY JOBS */
+/* CHAT MESSAGES */
+
+.chat-messages {
+    overflow-y: auto;
+    max-height: 500px;
+    scroll-behavior: smooth;
+}
+
+.message {
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.bot-message {
+    text-align: left;
+}
+
+.user-message {
+    text-align: left;
+    margin-left: 30px;
+}
+
+.chat-label {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+/* MARKDOWN RESPONSE */
+
+.markdown-content {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content p {
+    margin: 8px 0;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+    margin: 18px 0 10px;
+    line-height: 1.4;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+    padding-left: 24px;
+    margin: 10px 0;
+}
+
+.markdown-content li {
+    margin-bottom: 8px;
+}
+
+.markdown-content a {
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.markdown-content a:hover {
+    text-decoration: underline;
+}
+
+.markdown-content strong {
+    font-weight: 700;
+}
+
+.markdown-content blockquote {
+    border-left: 3px solid #c6f43a;
+    padding-left: 12px;
+    margin: 12px 0;
+}
+
+.markdown-content pre {
+    overflow-x: auto;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.markdown-content code {
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.markdown-content pre code {
+    padding: 0;
+}
+
+.markdown-content table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+    padding: 8px;
+    border: 1px solid rgba(128,128,128,0.3);
+}
+
+/* LOADING */
+
+.typing {
+    padding: 12px;
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 12px;
+}
+
+/* JOB PANEL */
 
 .empty-jobs {
     text-align: center;
@@ -169,14 +277,22 @@
     padding: 20px;
     border: 1px solid rgba(128,128,128,0.25);
     border-radius: 12px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.job-card:hover {
+    transform: translateY(-3px);
+    border-color: #c6f43a;
 }
 
 .job-title {
     margin-bottom: 8px;
+    line-height: 1.5;
 }
 
 .company {
     margin-bottom: 12px;
+    font-weight: 600;
 }
 
 .badge {
@@ -217,10 +333,7 @@
 
 .info-value {
     font-size: 13px;
-}
-
-.phase {
-    font-weight: bold;
+    overflow-wrap: anywhere;
 }
 
 .apply-btn {
@@ -228,13 +341,6 @@
     text-decoration: none;
     padding: 10px 16px;
     border-radius: 7px;
-}
-
-/* CHAT MESSAGES */
-
-.chat-messages {
-    overflow-y: auto;
-    max-height: 500px;
 }
 
 /* RESPONSIVE */
@@ -251,12 +357,33 @@
 
 }
 
+@media (max-width: 480px) {
+
+    .job-info {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .message {
+        padding: 12px;
+    }
+
+}
+
 </style>
+
+
+<!-- MARKDOWN LIBRARIES -->
+
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script>
 
 
 <script>
 
+// ========================================
 // ELEMENTS
+// ========================================
 
 const chatForm = document.getElementById("chatForm");
 
@@ -273,7 +400,84 @@ const jobCount = document.getElementById("jobCount");
 const sendBtn = document.getElementById("sendBtn");
 
 
+// ========================================
+// CONVERT AI RESPONSE TO TEXT
+// ========================================
+
+function getReplyText(reply) {
+
+    if (typeof reply === "string") {
+        return reply;
+    }
+
+    if (Array.isArray(reply)) {
+
+        return reply.map(item => {
+
+            if (typeof item === "string") {
+                return item;
+            }
+
+            if (item && item.type === "text") {
+                return item.text || "";
+            }
+
+            return "";
+
+        }).filter(Boolean).join("\n\n");
+
+    }
+
+    if (reply && typeof reply === "object") {
+
+        if (typeof reply.text === "string") {
+            return reply.text;
+        }
+
+        if (typeof reply.content === "string") {
+            return reply.content;
+        }
+
+        if (Array.isArray(reply.content)) {
+            return getReplyText(reply.content);
+        }
+
+    }
+
+    return "I'm ready to help you!";
+
+}
+
+
+// ========================================
+// RENDER MARKDOWN SAFELY
+// ========================================
+
+function renderMarkdown(text) {
+
+    if (
+        typeof marked === "undefined" ||
+        typeof DOMPurify === "undefined"
+    ) {
+
+        return null;
+
+    }
+
+    const html = marked.parse(text || "");
+
+    return DOMPurify.sanitize(html, {
+        USE_PROFILES: {
+            html: true
+        }
+    });
+
+}
+
+
+// ========================================
 // ADD CHAT MESSAGE
+// ========================================
 
 function addMessage(message, sender) {
 
@@ -289,7 +493,7 @@ function addMessage(message, sender) {
 
         label.className = "chat-label";
 
-        label.textContent = "INFOPARK AI";
+        label.textContent = "TECHOLAS AI";
 
         div.appendChild(label);
 
@@ -297,52 +501,25 @@ function addMessage(message, sender) {
 
     const content = document.createElement("div");
 
-    // STRING RESPONSE
+    if (sender === "bot") {
 
-    if (typeof message === "string") {
+        content.className = "markdown-content";
+
+        const markdownHTML = renderMarkdown(message);
+
+        if (markdownHTML !== null) {
+
+            content.innerHTML = markdownHTML;
+
+        } else {
+
+            content.textContent = message;
+
+        }
+
+    } else {
 
         content.textContent = message;
-
-    }
-
-    // ARRAY RESPONSE FROM LANGCHAIN
-
-    else if (Array.isArray(message)) {
-
-        message.forEach(item => {
-
-            if (typeof item === "string") {
-
-                const p = document.createElement("p");
-
-                p.textContent = item;
-
-                content.appendChild(p);
-
-            }
-
-            else if (item && item.type === "text") {
-
-                const p = document.createElement("p");
-
-                p.textContent = item.text || "";
-
-                content.appendChild(p);
-
-            }
-
-        });
-
-    }
-
-    // OBJECT RESPONSE
-
-    else if (message && typeof message === "object") {
-
-        content.textContent =
-            message.text ||
-            message.content ||
-            JSON.stringify(message);
 
     }
 
@@ -355,7 +532,9 @@ function addMessage(message, sender) {
 }
 
 
+// ========================================
 // LOADING INDICATOR
+// ========================================
 
 function showLoading() {
 
@@ -374,22 +553,58 @@ function showLoading() {
 }
 
 
+// ========================================
 // HIDE LOADING
+// ========================================
 
 function hideLoading() {
 
     const loading = document.getElementById("typingIndicator");
 
     if (loading) {
-
         loading.remove();
-
     }
 
 }
 
 
+// ========================================
+// SAFE URL VALIDATION
+// ========================================
+
+function getSafeUrl(url) {
+
+    if (!url || typeof url !== "string") {
+        return null;
+    }
+
+    try {
+
+        const parsed = new URL(url);
+
+        if (
+            parsed.protocol === "https:" ||
+            parsed.protocol === "http:"
+        ) {
+
+            return parsed.href;
+
+        }
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+    return null;
+
+}
+
+
+// ========================================
 // DISPLAY JOB CARDS
+// ========================================
 
 function displayJobs(jobs) {
 
@@ -398,6 +613,24 @@ function displayJobs(jobs) {
     jobCount.textContent = jobs.length + " jobs found";
 
     jobsSection.style.display = "block";
+
+    if (jobs.length === 0) {
+
+        jobsContainer.innerHTML = `
+            <div class="empty-jobs">
+                <div style="font-size: 40px;">🔍</div>
+                <h3>No matching jobs found</h3>
+                <p>
+                    No jobs matched your search criteria.
+                    Try another role or location.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
 
     jobs.forEach(job => {
 
@@ -427,7 +660,31 @@ function displayJobs(jobs) {
 
         // STATUS
 
-        const status = String(job.status || "UNKNOWN").toUpperCase();
+        const statusValue = String(
+            job.status ||
+            job.job_status ||
+            job.deadline_status ||
+            "UNKNOWN"
+        ).toUpperCase();
+
+        let status = "UNKNOWN";
+
+        if (
+            statusValue.includes("ACTIVE") ||
+            statusValue.includes("OPEN") ||
+            statusValue.includes("RECENTLY POSTED")
+        ) {
+
+            status = "ACTIVE";
+
+        } else if (
+            statusValue.includes("EXPIRED") ||
+            statusValue.includes("CLOSED")
+        ) {
+
+            status = "EXPIRED";
+
+        }
 
         const badge = document.createElement("span");
 
@@ -446,9 +703,9 @@ function displayJobs(jobs) {
 
         const fields = [
 
-            ["LOCATION", job.location || "Infopark Kochi"],
+            ["LOCATION", job.location || "Not specified"],
 
-            ["PHASE", job.phase || "Not specified"],
+            ["EXPERIENCE", job.experience || "Not specified"],
 
             ["POSTED DATE", job.posted_date || "Not specified"],
 
@@ -471,12 +728,6 @@ function displayJobs(jobs) {
 
             valueElement.className = "info-value";
 
-            if (label === "PHASE") {
-
-                valueElement.classList.add("phase");
-
-            }
-
             valueElement.textContent = value;
 
             item.append(labelElement, valueElement);
@@ -490,35 +741,27 @@ function displayJobs(jobs) {
 
         const link = document.createElement("a");
 
-        let safeUrl = null;
+        const safeUrl = getSafeUrl(
+            job.apply_link || job.job_link || job.apply_url
+        );
 
-        try {
+        if (safeUrl) {
 
-            const parsed = new URL(job.job_link);
+            link.href = safeUrl;
 
-            if (
-                parsed.protocol === "https:" ||
-                parsed.protocol === "http:"
-            ) {
+            link.target = "_blank";
 
-                safeUrl = parsed.href;
+            link.rel = "noopener noreferrer";
 
-            }
+            link.className = "apply-btn";
 
-        } catch (error) {}
+            link.textContent = "View Job ↗";
 
+        } else {
 
-        link.href = safeUrl || "#";
+            link.textContent = "Application link unavailable";
 
-        link.target = "_blank";
-
-        link.rel = "noopener noreferrer";
-
-        link.className = "apply-btn";
-
-        link.textContent = "View Job ↗";
-
-        if (!safeUrl) {
+            link.className = "apply-btn";
 
             link.style.opacity = "0.5";
 
@@ -544,7 +787,44 @@ function displayJobs(jobs) {
 }
 
 
+// ========================================
+// CSRF COOKIE
+// ========================================
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== "") {
+
+        const cookies = document.cookie.split(";");
+
+        for (let cookie of cookies) {
+
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+
+                cookieValue = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+
+                break;
+
+            }
+
+        }
+
+    }
+
+    return cookieValue;
+
+}
+
+
+// ========================================
 // CHAT FORM SUBMISSION
+// ========================================
 
 chatForm.addEventListener("submit", function(event) {
 
@@ -552,7 +832,9 @@ chatForm.addEventListener("submit", function(event) {
 
     const message = userInput.value.trim();
 
-    if (!message) return;
+    if (!message || sendBtn.disabled) {
+        return;
+    }
 
 
     // USER MESSAGE
@@ -592,7 +874,9 @@ chatForm.addEventListener("submit", function(event) {
 
         if (!response.ok) {
 
-            throw new Error("Backend request failed: " + response.status);
+            throw new Error(
+                "Backend request failed: " + response.status
+            );
 
         }
 
@@ -606,52 +890,39 @@ chatForm.addEventListener("submit", function(event) {
 
         console.log("Backend response:", data);
 
-        console.log("Reply type:", typeof data.reply);
+        console.log("Reply:", data.reply);
 
         console.log("Jobs:", data.jobs);
 
 
-        // DISPLAY CHAT RESPONSE
+        // DISPLAY AI RESPONSE
 
-        addMessage(
+        const replyText = getReplyText(data.reply);
 
-            data.reply || "I'm ready to help you!",
-
-            "bot"
-
-        );
+        addMessage(replyText, "bot");
 
 
-        // DISPLAY JOB CARDS ONLY IF JOBS EXIST
+        // DISPLAY JOBS ONLY WHEN SEARCH WAS PERFORMED
 
         if (
-
             Array.isArray(data.jobs) &&
-
             data.jobs.length > 0
-
         ) {
 
             displayJobs(data.jobs);
 
         }
 
-        else {
+        else if (data.search_performed === true) {
 
-            jobsContainer.innerHTML = `
-                <div class="empty-jobs">
-                    <div style="font-size: 40px;">💼</div>
-                    <h3>No matching jobs found</h3>
-                    <p>
-                        Try searching with another job title
-                        or technology.
-                    </p>
-                </div>
-            `;
+            // Backend explicitly confirms a search with zero results.
 
-            jobCount.textContent = "0 jobs found";
+            displayJobs([]);
 
         }
+
+        // Otherwise preserve previous job cards.
+        // Normal greetings and chat messages should not clear jobs.
 
     })
 
@@ -662,11 +933,8 @@ chatForm.addEventListener("submit", function(event) {
         console.error("Error:", error);
 
         addMessage(
-
             "Sorry! Something went wrong while connecting to the AI agent. Please try again.",
-
             "bot"
-
         );
 
     })
@@ -680,41 +948,6 @@ chatForm.addEventListener("submit", function(event) {
     });
 
 });
-
-
-// CSRF COOKIE
-
-function getCookie(name) {
-
-    let cookieValue = null;
-
-    if (document.cookie && document.cookie !== "") {
-
-        const cookies = document.cookie.split(";");
-
-        for (let cookie of cookies) {
-
-            cookie = cookie.trim();
-
-            if (cookie.startsWith(name + "=")) {
-
-                cookieValue = decodeURIComponent(
-
-                    cookie.substring(name.length + 1)
-
-                );
-
-                break;
-
-            }
-
-        }
-
-    }
-
-    return cookieValue;
-
-}
 
 </script>
 

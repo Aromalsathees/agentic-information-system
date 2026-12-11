@@ -24,6 +24,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 
 SERPAPI_KEY = os.environ.get('SERPAPI_KEY')
 
+GOOGLE_SHEET_ID = os.environ.get('GOOGLE_SHEET_ID')
+
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',')
