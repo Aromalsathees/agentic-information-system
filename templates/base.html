@@ -4,15 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% block title %}Techolas AI{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-
 <body>
-
-    {% block content %}
-
-    {% endblock %}
-    
+    {% block content %}{% endblock %}
 </body>
 </html>

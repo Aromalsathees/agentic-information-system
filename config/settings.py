@@ -24,6 +24,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 
 SERPAPI_KEY = os.environ.get('SERPAPI_KEY')
 
+N8N_API_KEY = os.environ.get('N8N_API_KEY', '')
+
 GOOGLE_SHEET_ID = os.environ.get('GOOGLE_SHEET_ID')
 
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
@@ -44,6 +46,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'support',
+    'n8n',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -122,7 +126,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]

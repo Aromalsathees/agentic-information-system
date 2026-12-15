@@ -1,0 +1,21 @@
+:root {
+    --lime: #c6f43a;
+    --page: #10110f;
+    --panel: #171914;
+    --input: #20221d;
+    --text: #f5f5f0;
+    --muted: #a5a89e;
+    --border: #383b32;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, #20251a 0%, var(--page) 55%);
+    font-family: Arial, sans-serif;
+}

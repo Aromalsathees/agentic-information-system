@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log in | Techolas AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <section class="auth-card">
+        <a class="auth-logo" href="{% url 'home' %}">
+            Techolas<span>AI.</span>
+        </a>
+
+        <div class="auth-tag">✦ AI Agent</div>
+        <h1>Welcome <span>back.</span></h1>
+        <p class="auth-description">
+            Log in to continue discovering opportunities.
+        </p>
+
+        {% if error %}
+            <div class="auth-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text"
+                   autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Log in <span>→</span></button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <a href="{% url 'signup' %}">Sign up</a>
+        </p>
+    </section>
+</div>
+{% endblock %}
